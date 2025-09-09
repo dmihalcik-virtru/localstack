@@ -991,6 +991,7 @@ class TestKMS:
     ):
         key = kms_create_key(KeyUsage="ENCRYPT_DECRYPT", KeySpec=key_spec)
         response = aws_client.kms.get_public_key(KeyId=key["KeyId"])
+        hash = hashes.SHA256() if "SHA_256" in algo else hashes.SHA1()
 
         pub_key = response.get("PublicKey")
 
@@ -999,8 +1000,8 @@ class TestKMS:
         ciphertext = public_key.encrypt(
             base64.b64encode(message),
             padding.OAEP(
-                mgf=padding.MGF1(algorithm=hashes.SHA256()),
-                algorithm=hashes.SHA256(),
+                mgf=padding.MGF1(algorithm=hash),
+                algorithm=hash,
                 label=None,
             ),
         )
